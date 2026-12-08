@@ -1,0 +1,7 @@
+CWE-ID,Name,Weakness Abstraction,Status,Description
+79,"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",Base,Stable,"",
+89,"Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",Base,Stable,"",
+287,Improper Authentication,Class,Draft,"",
+307,Improper Restriction of Excessive Authentication Attempts,Base,Draft,"",
+639,Authorization Bypass Through User-Controlled Key,Base,Incomplete,"",
+770,Allocation of Resources Without Limits or Throttling,Base,Incomplete,"",

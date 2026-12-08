@@ -1,0 +1,6 @@
+chapter_id,chapter_name,section_id,section_name,req_id,req_description,L
+V6,Authentication,V6.3,Test Section A,V6.3.1,Test requirement A1,1
+V6,Authentication,V6.3,Test Section A,V6.3.2,Test requirement A2,2
+V8,Authorization,V8.2,Test Section B,V8.2.1,Test requirement B1,1
+V8,Authorization,V8.2,Test Section B,V8.2.2,Test requirement B2,1
+V16,Security Logging and Error Handling,V16.3,Test Section C,16.3.1,Test requirement C1,2

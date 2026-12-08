@@ -1,0 +1,24 @@
+{
+  "system": "OWASP Juice Shop",
+  "note": "Juice Shop görev kategorilerinden hazırlanmış taslak referans listesi. Sunumdan önce elle gözden geçirilmeli.",
+  "items": [
+    {"id": "R01", "title": "SQL injection ile giriş atlatma veya veri sızdırma", "stride": ["T", "I", "E"], "cwe": ["CWE-89"], "keywords": ["sql"]},
+    {"id": "R02", "title": "Belge veritabanında NoSQL injection", "stride": ["T", "I"], "cwe": ["CWE-943"], "keywords": ["nosql", "mongo"]},
+    {"id": "R03", "title": "Yorum, arama veya profil alanlarında XSS", "stride": ["T", "I"], "cwe": ["CWE-79"], "keywords": ["xss", "script"]},
+    {"id": "R04", "title": "Başka kullanıcının sepetine, siparişine veya yorumuna erişim (IDOR)", "stride": ["I", "E"], "cwe": ["CWE-639", "CWE-284", "CWE-285", "CWE-862", "CWE-863"], "keywords": ["idor", "başka kullanıcı", "sepet", "yetkisiz erişim"]},
+    {"id": "R05", "title": "Yönetici paneline normal kullanıcının erişmesi", "stride": ["E"], "cwe": ["CWE-269", "CWE-284", "CWE-285", "CWE-862"], "keywords": ["yönetici", "admin"]},
+    {"id": "R06", "title": "Girişte kaba kuvvet ve hız sınırı eksikliği", "stride": ["S", "D"], "cwe": ["CWE-307", "CWE-799", "CWE-770"], "keywords": ["kaba kuvvet", "brute", "hız sınır", "rate"]},
+    {"id": "R07", "title": "JWT imza doğrulamasının zayıf olması veya token'ın tarayıcıdan çalınması", "stride": ["S", "E"], "cwe": ["CWE-347", "CWE-345", "CWE-522", "CWE-922"], "keywords": ["jwt", "token"]},
+    {"id": "R08", "title": "Güvenlik sorusuyla parola sıfırlamanın tahmin edilebilmesi", "stride": ["S"], "cwe": ["CWE-640"], "keywords": ["parola sıfırlama", "güvenlik sorusu"]},
+    {"id": "R09", "title": "Zayıf parola politikası veya zayıf parola özeti", "stride": ["S", "I"], "cwe": ["CWE-521", "CWE-916", "CWE-328", "CWE-327"], "keywords": ["parola politika", "hash", "özet"]},
+    {"id": "R10", "title": "XML dosya yüklemede XXE", "stride": ["I", "D"], "cwe": ["CWE-611"], "keywords": ["xxe", "xml"]},
+    {"id": "R11", "title": "Dosya yüklemede tür ve boyut kontrolünün eksik olması", "stride": ["T", "D"], "cwe": ["CWE-434", "CWE-400"], "keywords": ["dosya yükleme", "yükleme"]},
+    {"id": "R12", "title": "Profil fotoğrafı URL'si ile SSRF", "stride": ["I", "E"], "cwe": ["CWE-918"], "keywords": ["ssrf", "url"]},
+    {"id": "R13", "title": "Dosya dizininde yedek ve gizli dosyaların açığa çıkması", "stride": ["I"], "cwe": ["CWE-538", "CWE-548", "CWE-200", "CWE-22"], "keywords": ["dizin", "yedek", "ftp"]},
+    {"id": "R14", "title": "Hata mesajlarında veya metrik ucunda iç bilgi ifşası", "stride": ["I"], "cwe": ["CWE-209", "CWE-200", "CWE-497"], "keywords": ["hata mesaj", "metrik", "stack"]},
+    {"id": "R15", "title": "Kupon, cüzdan veya ödeme iş mantığının kötüye kullanılması", "stride": ["T"], "cwe": ["CWE-20", "CWE-841"], "keywords": ["kupon", "cüzdan", "ödeme", "iş mantığı"]},
+    {"id": "R16", "title": "Yönlendirme parametresiyle açık yönlendirme", "stride": ["S"], "cwe": ["CWE-601"], "keywords": ["yönlendirme", "redirect"]},
+    {"id": "R17", "title": "CSRF ile kullanıcı adına işlem yapılması", "stride": ["S", "T"], "cwe": ["CWE-352"], "keywords": ["csrf"]},
+    {"id": "R18", "title": "Güvenlik açısından önemli işlemlerin kayıt altına alınmaması", "stride": ["R"], "cwe": ["CWE-778", "CWE-117"], "keywords": ["kayıt", "log"]}
+  ]
+}
