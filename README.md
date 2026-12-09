@@ -1,38 +1,36 @@
-# Yapay Zekâ Destekli Tehdit Modelleme ve Güvenlik Test Senaryosu Üretim Sistemi
+# AI-Powered Threat Modeling and Security Test Case Generation System
 
-AI-Powered Threat Modeling and Security Test Case Generation System
-
-Doğal dille anlatılan bir web uygulaması veya API tabanlı sistemi analiz eder. Sistemden bileşenleri ve veri akışlarını çıkarır, STRIDE ile tehditleri belirler, bu tehditlere karşı OWASP ASVS 5.0'a eşlenmiş güvenlik gereksinimleri yazar ve her gereksinim için Gherkin biçiminde test senaryosu üretir. Zincir uçtan uca izlenebilir:
+Analyzes a web application or API-based system described in natural language. It extracts the components and data flows, identifies threats with STRIDE, writes security requirements mapped to OWASP ASVS 5.0 for those threats, and generates a Gherkin test scenario for each requirement. The chain is traceable end to end:
 
 ```
-Bileşen (C-01) → Tehdit (T-01) → Gereksinim (G-01) → Test senaryosu (TC-01)
+Component (C-01) → Threat (T-01) → Requirement (G-01) → Test case (TC-01)
 ```
 
-Sistem yalnızca analiz ve test senaryosu üretir. Gerçek sistemlere saldırı, sızma testi, zafiyet taraması veya istismar kapsam dışıdır.
+The system only produces analysis and test cases. Attacking real systems, penetration testing, vulnerability scanning and exploitation are out of scope.
 
-## Nasıl çalışır?
+## How it works
 
 ```
-React arayüz ──► FastAPI
-                  ├─ 1 Sistem modeli çıkarımı (bileşenler, akışlar, güven sınırları)
-                  │     konu dışı isteğe sabit ret, eksik tanımda 2-3 tamamlayıcı soru
-                  ├─ 2 Tehdit üretimi
-                  │     STRIDE kural tabanı: bileşen türüne göre incelenecek kategoriler
-                  │     model somut tehdidi yazar, CWE numaraları resmî listeyle kontrol edilir
-                  ├─ 3 Gereksinim üretimi, ASVS 5.0 maddesine eşleme ve doğrulama
-                  ├─ 4 Gherkin test senaryoları
-                  ├─ İzlenebilirlik doğrulayıcı (kırık referans, gereksinimsiz/testsiz tehdit)
-                  ├─ Model katmanı (Anthropic SDK, model adı .env'den)
-                  └─ SQLite (analiz kayıtları)
+React UI ──► FastAPI
+              ├─ 1 System model extraction (components, flows, trust boundaries)
+              │     fixed refusal for off-topic requests, 2-3 follow-up questions for incomplete descriptions
+              ├─ 2 Threat generation
+              │     STRIDE rule base: categories to examine per component type
+              │     the model writes the concrete threat, CWE IDs are checked against the official list
+              ├─ 3 Requirement generation, mapping to ASVS 5.0 items and validation
+              ├─ 4 Gherkin test scenarios
+              ├─ Traceability validator (broken references, threats without requirements/tests)
+              ├─ Model layer (Anthropic SDK, model name from .env)
+              └─ SQLite (analysis records)
 ```
 
-- Sistem yalnızca yazılım sistemlerinin güvenlik analiziyle ilgilenir. Konu dışı bir istek gelirse analiz yapılmaz ve şu sabit cevap döner: "Üzgünüm, yalnızca analiz edilen sistemin güvenlik tehditleriyle ilgili sorulara yardımcı olabiliyorum."
-- Her aşamanın çıktısı Pydantic şemasıyla doğrulanır. Uymayan çıktı hata mesajıyla en fazla 2 kez yeniden istenir; yine olmazsa aşama başarısız olarak gösterilir.
-- Kural tabanının istediği bir bileşen/STRIDE çifti karşılanmazsa model bir kez daha yalnızca eksik çiftler için çağrılır. Hâlâ karşılanmayan çiftler doğrulama raporunda listelenir.
-- Modelin yazdığı CWE ve ASVS numaraları `backend/knowledge_base` içindeki resmî listelerde aranır. Bulunmayan numara kaydedilmez.
-- Sonuçlar JSON, Markdown veya PDF (tarayıcıdan yazdırma) olarak dışa aktarılabilir.
+- The system only deals with the security analysis of software systems. For an off-topic request no analysis is performed and a fixed reply is returned: "Sorry, I can only help with questions about the security threats of the analyzed system."
+- The output of every stage is validated with a Pydantic schema. Invalid output is requested again with the error message, up to 2 times; if it still fails, the stage is reported as failed.
+- If a component/STRIDE pair required by the rule base is not covered, the model is called once more for the missing pairs only. Pairs that remain uncovered are listed in the validation report.
+- The CWE and ASVS IDs written by the model are looked up in the official lists under `backend/knowledge_base`. An ID that is not found is not saved.
+- Results can be exported as JSON, Markdown or PDF (via browser print).
 
-| Bileşen türü | İncelenen STRIDE kategorileri |
+| Component type | STRIDE categories examined |
 |---|---|
 | actor | S, R |
 | external_service | S, R, I |
@@ -41,9 +39,9 @@ React arayüz ──► FastAPI
 | database, file_storage | T, R, I, D |
 | message_queue | T, I, D |
 
-## Kurulum
+## Setup
 
-Gerekenler: Docker (Docker Compose ile) ve bir Anthropic API anahtarı (https://console.anthropic.com).
+Requirements: Docker (with Docker Compose) and an Anthropic API key (https://console.anthropic.com).
 
 ```bash
 git clone https://github.com/selin-karaman/ai-threat-modeling.git
@@ -51,29 +49,29 @@ cd ai-threat-modeling
 cp .env.example .env
 ```
 
-`.env` dosyasında `ANTHROPIC_API_KEY` değerini doldurun. `MODEL_NAME` ile kullanılacak model değiştirilebilir.
+Fill in `ANTHROPIC_API_KEY` in the `.env` file. The model to use can be changed with `MODEL_NAME`.
 
-Bilgi tabanı depoda yoksa veya güncellenmesi gerekiyorsa:
+If the knowledge base is missing from the repository or needs updating:
 
 ```bash
 docker compose run --rm backend python scripts/fetch_knowledge_base.py
 ```
 
-Çalıştırma:
+Run:
 
 ```bash
 docker compose up --build
 ```
 
-- Arayüz: http://localhost:8080
-- API belgeleri (Swagger): http://localhost:8000/docs
-- Durum: http://localhost:8000/api/health
+- UI: http://localhost:8080
+- API docs (Swagger): http://localhost:8000/docs
+- Status: http://localhost:8000/api/health
 
-## Demo modu (API anahtarı olmadan)
+## Demo mode (without an API key)
 
-`.env` dosyasında `DEMO_MODE=true` yapılırsa model çağrılmaz. Her sistem tanımı için hazır bir örnek analiz (profil uygulaması) üretilir; arayüz, kayıt, dışa aktarma ve doğrulama adımları gerçek akıştaki gibi çalışır. Yazılımla ilgisiz bir metin konu dışı ret ekranını, 60 karakterden kısa bir tanım tamamlayıcı soru ekranını gösterir. Bilgi tabanının indirilmiş olması gerekir.
+Setting `DEMO_MODE=true` in `.env` disables model calls. For every system description a ready-made sample analysis (a profile application) is produced; the UI, storage, export and validation steps work as in the real flow. A text unrelated to software shows the off-topic refusal screen, and a description shorter than 60 characters shows the follow-up question screen. The knowledge base must be downloaded.
 
-## Docker olmadan geliştirme
+## Development without Docker
 
 ```bash
 cd backend
@@ -89,64 +87,64 @@ npm install
 npm run dev
 ```
 
-Geliştirme arayüzü http://localhost:5173 adresinde açılır ve `/api` isteklerini 8000 portuna yönlendirir.
+The development UI opens at http://localhost:5173 and proxies `/api` requests to port 8000.
 
 ## API
 
-| Yöntem | Yol | Açıklama |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/health` | Model, API anahtarı ve bilgi tabanı durumu |
-| POST | `/api/analyses` | `{"description": "..."}` ile yeni analiz |
-| GET | `/api/analyses` | Geçmiş analizler |
-| GET | `/api/analyses/{id}` | Analiz ayrıntısı |
-| DELETE | `/api/analyses/{id}` | Analizi sil |
-| GET | `/api/analyses/{id}/export/markdown` | Markdown rapor |
-| GET | `/api/analyses/{id}/export/json` | JSON çıktı |
-| GET | `/api/analyses/{id}/export/pdf` | PDF rapor |
+| GET | `/api/health` | Model, API key and knowledge base status |
+| POST | `/api/analyses` | New analysis with `{"description": "..."}` |
+| GET | `/api/analyses` | Past analyses |
+| GET | `/api/analyses/{id}` | Analysis details |
+| DELETE | `/api/analyses/{id}` | Delete an analysis |
+| GET | `/api/analyses/{id}/export/markdown` | Markdown report |
+| GET | `/api/analyses/{id}/export/json` | JSON output |
+| GET | `/api/analyses/{id}/export/pdf` | PDF report |
 
-## Testler
+## Tests
 
 ```bash
 docker compose run --rm backend pytest
 ```
 
-Testler gerçek model çağırmaz; sahte bir model istemcisiyle hattın tamamını, şemaları, bilgi tabanını, izlenebilirlik kontrolünü, kayıt ve dışa aktarmayı sınar.
+The tests do not call a real model; they exercise the whole pipeline, the schemas, the knowledge base, the traceability check, storage and export with a fake model client.
 
-## Değerlendirme: OWASP Juice Shop
+## Evaluation: OWASP Juice Shop
 
-`backend/evaluation/juice_shop.md` OWASP Juice Shop'un doğal dil tanımıdır. `juice_shop_reference.json`, Juice Shop görev kategorilerinden hazırlanmış referans tehdit listesidir. Betik hattı bu tanımla çalıştırır ve sonucu referans listeyle karşılaştırır:
+`backend/evaluation/juice_shop.md` is a natural-language description of OWASP Juice Shop. `juice_shop_reference.json` is a reference threat list prepared from the Juice Shop challenge categories. The script runs the pipeline on this description and compares the result with the reference list:
 
 ```bash
 docker compose run --rm backend python -m evaluation.evaluate
-docker compose run --rm backend python -m evaluation.evaluate --model <başka-model-adı>
+docker compose run --rm backend python -m evaluation.evaluate --model <other-model-name>
 ```
 
-Ölçütler: referans tehdit kapsama oranı, geçerli referans (CWE + ASVS) oranı, gereksinimi ve testi olan tehdit oranı, karşılanmayan STRIDE çifti sayısı, yeniden deneme oranı, süre ve token kullanımı. Sonuçlar `backend/evaluation/results` klasörüne JSON ve Markdown olarak yazılır. Kayıtlı bir analizi yeniden puanlamak için `--from-json dosya.json` kullanılabilir.
+Metrics: reference threat coverage rate, valid reference (CWE + ASVS) rate, rate of threats with a requirement and a test, number of uncovered STRIDE pairs, retry rate, duration and token usage. Results are written as JSON and Markdown to the `backend/evaluation/results` folder. To re-score a saved analysis, use `--from-json file.json`.
 
-Bir referans tehdit, üretilen bir tehditle ortak CWE numarası varsa veya ortak STRIDE kategorisi ve anahtar kelime eşleşmesi varsa bulunmuş sayılır.
+A reference threat counts as found if a generated threat shares a CWE ID with it, or shares a STRIDE category and a keyword match.
 
-## Proje yapısı
+## Project structure
 
 ```
 backend/
   app/
-    schemas/       Pydantic şemaları (sistem modeli, tehdit, gereksinim, test, analiz)
-    llm/           Model istemcisi ve şema doğrulamalı üretim
-    knowledge/     CWE/ASVS bilgi tabanı ve STRIDE kural tabanı
-    pipeline/      İstemler, aşamalar, izlenebilirlik, özet
-    export/        Markdown rapor
-    storage.py     SQLite kayıtları
-    main.py        FastAPI uygulaması
-  knowledge_base/  Resmî CWE ve ASVS 5.0 listeleri
-  evaluation/      Juice Shop değerlendirmesi
-  scripts/         Bilgi tabanı indirme betiği
+    schemas/       Pydantic schemas (system model, threat, requirement, test, analysis)
+    llm/           Model client and schema-validated generation
+    knowledge/     CWE/ASVS knowledge base and STRIDE rule base
+    pipeline/      Prompts, stages, traceability, summary
+    export/        Markdown report
+    storage.py     SQLite records
+    main.py        FastAPI application
+  knowledge_base/  Official CWE and ASVS 5.0 lists
+  evaluation/      Juice Shop evaluation
+  scripts/         Knowledge base download script
   tests/
-frontend/          React (Vite) arayüzü
+frontend/          React (Vite) UI
 ```
 
-## Sınırlılıklar
+## Limitations
 
-- Çıktılar dil modeli tarafından üretilir. Eksik veya hatalı tehdit olabilir; sonuçlar uzman incelemesinden geçirilmelidir.
-- Analizin kalitesi sistem tanımının ayrıntısına bağlıdır.
-- Referans doğrulama, numaranın resmî listede var olduğunu kontrol eder. Numaranın tehdide gerçekten uygun olup olmadığını kontrol etmez.
-- Değerlendirme tek bir örnek sistem (Juice Shop) ve elle hazırlanmış bir referans listeyle sınırlıdır.
+- Outputs are generated by a language model. Threats may be missing or wrong; results should be reviewed by an expert.
+- The quality of the analysis depends on the level of detail in the system description.
+- Reference validation checks that an ID exists in the official list. It does not check whether the ID actually fits the threat.
+- The evaluation is limited to a single example system (Juice Shop) and a hand-prepared reference list.
